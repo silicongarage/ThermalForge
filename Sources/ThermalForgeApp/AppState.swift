@@ -12,7 +12,9 @@ import SwiftUI
 @MainActor
 final class AppState: ObservableObject {
     @Published var latestStatus: ThermalStatus?
+    
     @Published var activeProfile: FanProfile = .silent
+    
     @Published var monitorState: MonitorState = .idle
     @Published var maxTemp: Float?
     @Published var useFahrenheit: Bool = UserDefaults.standard.bool(forKey: "useFahrenheit") {
@@ -29,12 +31,17 @@ final class AppState: ObservableObject {
     init() {
         launchAtLogin = (SMAppService.mainApp.status == .enabled)
 
+        // Restore saved profile from UserDefaults before starting monitors.
+        activeProfile = FanProfile.restoredDefault()
+
         // Clean state: reset fans to auto on every launch.
         try? executor.execute(.resetAuto)
         TFLogger.shared.info("App launched — fans reset to auto")
 
         // Clean expired logs
         ThermalLogger.cleanExpired()
+
+        TFLogger.shared.profile("App launched — profile: \(activeProfile.name)")
 
         startMonitoring()
         startHeartbeat()
@@ -85,14 +92,15 @@ final class AppState: ObservableObject {
 
     func setSmart() {
         activeProfile = .smart
+        saveActiveProfile()
         monitor?.switchProfile(.smart)
-        TFLogger.shared.profile("Smart activated")
     }
 
     func resetAuto() {
         do {
             try executor.execute(.resetAuto)
             activeProfile = .silent
+            saveActiveProfile()
             monitor?.switchProfile(.silent)
             TFLogger.shared.profile("Reset to Default (Silent (Apple Default))")
         } catch {
@@ -102,13 +110,14 @@ final class AppState: ObservableObject {
 
     func selectProfile(_ profile: FanProfile) {
         activeProfile = profile
+        saveActiveProfile()
         monitor?.switchProfile(profile)
         TFLogger.shared.profile("Selected: \(profile.name)")
 
         // All profiles use proportional curves — tick() handles fan engagement.
         // Reset to auto on profile change so tick() starts from a clean state.
         do {
-            if profile.curve.handsOff || profile.id == "smart" || profile.id == "silent" {
+            if profile.curve.handsOff || profile == .smart || profile == .silent {
                 try executor.execute(.resetAuto)
             }
             // Balanced/Performance/Max: tick() will ramp proportionally
@@ -116,6 +125,13 @@ final class AppState: ObservableObject {
         } catch {
             TFLogger.shared.error("Profile \(profile.name) failed: \(error)")
         }
+    }
+
+    // MARK: - Persistence
+
+    /// Persist the currently active profile ID to UserDefaults.
+    func saveActiveProfile() {
+        UserDefaults.standard.set(activeProfile.id, forKey: FanProfile.activeProfileIDKey)
     }
 
     // MARK: - Launch at Login

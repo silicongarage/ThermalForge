@@ -223,7 +223,19 @@ extension FanProfile {
                      sustainedTriggerSec: 6)
     )
 
-    public static let builtIn: [FanProfile] = [silent, balanced, performance, max]
+    public static let builtIn: [FanProfile] = [silent, balanced, performance, max, smart]
+
+    /// UserDefaults key for persisting the active profile ID.
+    public static let activeProfileIDKey = "activeProfileID"
+
+    /// Restore a previously saved profile from UserDefaults, falling back to `.silent`.
+    public static func restoredDefault() -> FanProfile {
+        guard let savedID = UserDefaults.standard.string(forKey: activeProfileIDKey),
+              let restored = builtIn.first(where: { $0.id == savedID }) else {
+            return .silent
+        }
+        return restored
+    }
 }
 
 // MARK: - Persistence
