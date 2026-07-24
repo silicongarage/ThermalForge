@@ -90,6 +90,7 @@ final class AppState: ObservableObject {
 
     // MARK: - Actions
 
+    /// Activate the Smart profile.
     func setSmart() {
         activeProfile = .smart
         saveActiveProfile()
@@ -129,7 +130,7 @@ final class AppState: ObservableObject {
 
     // MARK: - Persistence
 
-    /// Persist the currently active profile ID to UserDefaults.
+    /// Persist the currently active profile ID to UserDefaults so it survives app restarts.
     func saveActiveProfile() {
         UserDefaults.standard.set(activeProfile.id, forKey: FanProfile.activeProfileIDKey)
     }

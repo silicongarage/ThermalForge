@@ -225,10 +225,10 @@ extension FanProfile {
 
     public static let builtIn: [FanProfile] = [silent, balanced, performance, max, smart]
 
-    /// UserDefaults key for persisting the active profile ID.
+    /// UserDefaults key for persisting the active profile ID across app launches.
     public static let activeProfileIDKey = "activeProfileID"
 
-    /// Restore a previously saved profile from UserDefaults, falling back to `.silent`.
+    /// Restore a previously saved profile from UserDefaults, falling back to `.silent` if no valid save exists.
     public static func restoredDefault() -> FanProfile {
         guard let savedID = UserDefaults.standard.string(forKey: activeProfileIDKey),
               let restored = builtIn.first(where: { $0.id == savedID }) else {

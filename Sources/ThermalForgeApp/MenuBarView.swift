@@ -108,7 +108,7 @@ struct MenuBarView: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
-                .background(appState.activeProfile == .smart ? Color.blue.opacity(0.8) : nil)
+                .background(appState.activeProfile == .smart ? Color.blue.opacity(0.8) : nil) /* highlight when active */
 
                 Button(action: { appState.resetAuto() }) {
                     Label("Default", systemImage: "arrow.counterclockwise")
