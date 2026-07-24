@@ -103,12 +103,13 @@ struct MenuBarView: View {
 
             // Quick actions
             HStack(spacing: 8) {
-                Button(action: { appState.setSmart() }) {
+                // Smart uses selectProfile directly — same path as the Picker, so logging and persistence are consistent
+                Button(action: { appState.selectProfile(.smart) }) {
                     Label("Smart", systemImage: "fan.fill")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
-                .background(appState.activeProfile == .smart ? Color.blue.opacity(0.8) : nil) /* highlight when active */
+                .background(appState.activeProfile == .smart ? Color.blue.opacity(0.8) : nil) // highlight when active
 
                 Button(action: { appState.resetAuto() }) {
                     Label("Default", systemImage: "arrow.counterclockwise")

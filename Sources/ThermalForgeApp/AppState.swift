@@ -90,13 +90,6 @@ final class AppState: ObservableObject {
 
     // MARK: - Actions
 
-    /// Activate the Smart profile.
-    func setSmart() {
-        activeProfile = .smart
-        saveActiveProfile()
-        monitor?.switchProfile(.smart)
-    }
-
     func resetAuto() {
         do {
             try executor.execute(.resetAuto)
